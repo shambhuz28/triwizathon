@@ -3,6 +3,7 @@ import type { AnalyzeResponse, DocumentInfo, MarketResponse, ModelInfo, RagMode 
 import { SAMPLES } from './samples'
 import { Stat, fmtInt, fmtUsd } from './ui'
 import Documents from './Documents'
+import Landing from './Landing'
 import S0Panel from './stages/S0Panel'
 import S1Panel from './stages/S1Panel'
 import S2Panel from './stages/S2Panel'
@@ -27,6 +28,17 @@ const STAGES = [
 type StageId = typeof STAGES[number]['id']
 
 export default function App() {
+  const [view, setView] = useState<'home' | 'app'>(() => (location.hash === '#app' ? 'app' : 'home'))
+  useEffect(() => {
+    const onHash = () => setView(location.hash === '#app' ? 'app' : 'home')
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+  if (view === 'home') return <Landing onStart={() => { location.hash = 'app'; window.scrollTo(0, 0) }} />
+  return <Analyzer />
+}
+
+function Analyzer() {
   const [prompt, setPrompt] = useState(SAMPLES[0].text)
   const [models, setModels] = useState<ModelInfo[]>([])
   const [model, setModel] = useState('claude-sonnet-5-5')
@@ -115,6 +127,7 @@ export default function App() {
             <h1 className="text-lg font-semibold leading-tight text-slate-900">OptimusPrompt</h1>
             <p className="text-xs text-slate-500">Analysis pipeline · stages S0–S10 · local models; live runs only when you ask</p>
           </div>
+          <a href="#" className="ml-auto text-sm font-medium text-slate-500 hover:text-indigo-700">← About the project</a>
         </div>
       </header>
 
